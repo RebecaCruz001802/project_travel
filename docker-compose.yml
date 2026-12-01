@@ -1,0 +1,38 @@
+
+services:
+  db:
+    image: postgres:14.3
+    restart: always
+    ports:
+      - '5434:5432'
+    environment:
+      POSTGRES_PASSWORD: ${pass}
+      POSTGRES_DB: ${name}
+    container_name: chihuahuenos_db
+    volumes:
+      - ./postgres:/var/lib/postgresql/data
+
+  api:
+    build: .
+    container_name: chihuahuenos_api
+    restart: always
+    ports:
+      - '4000:4000'
+    env_file:
+      - .env
+    environment:
+      host: db
+      port: 5432
+    depends_on:
+      - db
+
+  front:
+    build: ../chihuahuenos-front
+    container_name: chihuahuenos_front
+    restart: always
+    ports:
+      - '3000:3000'
+    environment:
+      API_URL: http://api:4000
+    depends_on:
+      - api
